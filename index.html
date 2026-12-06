@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTB / RBR 3D Object Generator v2.1.1 — Tomáš Kozohorský</title>
+<style>
+  :root{
+    --bg:#0b1017;
+    --panel:rgba(20,29,42,.88);
+    --border:#2d3e54;
+    --accent:#ff8c24;
+    --accent2:#1e64c8;
+    --text:#eef4fc;
+    --muted:#9fb1c7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  
+  /* Pevné dynamické pozadí s fotkami z generátoru a BTB */
+  .bg-slideshow{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#080c12}
+  .bg-slide{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transform:scale(1.04);transition:opacity 1.8s ease,transform 10s ease;filter:blur(2px) brightness(.32)}
+  .bg-slide.active{opacity:1;transform:scale(1.1)}
+  .bg-overlay{position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 20%,rgba(11,16,23,.45),rgba(11,16,23,.94) 80%)}
+
+  header{max-width:1180px;margin:0 auto;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.08)}
+  .brand{font-weight:800;font-size:18px;letter-spacing:.5px;color:#fff}
+  .brand span{color:var(--accent)}
+  .lang-btn{background:var(--panel);border:1px solid var(--border);color:#fff;padding:7px 14px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px}
+  .lang-btn:hover{border-color:var(--accent)}
+
+  .hero{max-width:1180px;margin:0 auto;padding:64px 24px 48px;text-align:center}
+  .badge{display:inline-block;background:rgba(255,140,36,.15);border:1px solid rgba(255,140,36,.45);color:var(--accent);padding:5px 14px;border-radius:999px;font-size:13px;font-weight:700;margin-bottom:16px}
+  h1{font-size:clamp(30px,5vw,50px);line-height:1.15;margin:0 0 18px;font-weight:800}
+  .subtitle{max-width:760px;margin:0 auto 32px;font-size:18px;color:var(--muted)}
+  
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+  .btn-primary{background:linear-gradient(135deg,#ff8c24,#e66a00);color:#111;font-weight:800;font-size:16px;padding:15px 30px;border-radius:10px;text-decoration:none;box-shadow:0 10px 25px rgba(255,140,36,.3);transition:transform .15s}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-secondary{background:var(--panel);border:1px solid var(--border);color:#fff;font-weight:700;font-size:16px;padding:15px 26px;border-radius:10px;text-decoration:none}
+  .btn-secondary:hover{border-color:#fff}
+
+  .section{max-width:1180px;margin:0 auto;padding:42px 24px}
+  .section h2{font-size:28px;margin:0 0 24px;text-align:center}
+
+  /* Galerie ukázek */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .shot{background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s}
+  .shot:hover{transform:translateY(-4px);border-color:var(--accent)}
+  .shot img{width:100%;height:190px;object-fit:cover;display:block;background:#141d2a}
+  .shot p{margin:0;padding:12px 14px;font-size:14px;color:var(--muted)}
+
+  /* Funkce */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;backdrop-filter:blur(6px)}
+  .card h3{margin:0 0 8px;color:var(--accent);font-size:18px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+
+  /* Jak získat licenci */
+  .order-box{background:var(--panel);border:1px solid var(--accent);border-radius:16px;padding:32px;max-width:820px;margin:0 auto;text-align:center;backdrop-filter:blur(8px)}
+  .price{font-size:40px;font-weight:800;color:#fff;margin:8px 0}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;text-align:left;margin:24px 0}
+  .step{background:rgba(10,16,24,.7);border:1px solid var(--border);padding:16px;border-radius:10px;font-size:14px}
+  .step strong{color:var(--accent);display:block;margin-bottom:4px}
+
+  footer{text-align:center;padding:32px 24px;color:var(--muted);font-size:13px;border-top:1px solid rgba(255,255,255,.08);margin-top:40px}
+
+  /* Lightbox zvětšení fotky */
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;justify-content:center;align-items:center;z-index:999;padding:24px}
+  .lightbox img{max-width:95%;max-height:90vh;border-radius:10px;border:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<div class="bg-slideshow">
+  <div class="bg-slide active" style="background-image:url('img/screen1.jpg')"></div>
+  <div class="bg-slide" style="background-image:url('img/screen2.jpg')"></div>
+  <div class="bg-slide" style="background-image:url('img/screen3.jpg')"></div>
+  <div class="bg-slide" style="background-image:url('img/screen4.jpg')"></div>
+</div>
+<div class="bg-overlay"></div>
+
+<header>
+  <div class="brand">BTB / RBR <span>3D GENERATOR</span> v2.1.1</div>
+  <button class="lang-btn" id="langSwitch">EN / CZ</button>
+</header>
+
+<section class="hero">
+  <div class="badge" data-cs="Windows aplikace • Metrický systém 1:1 (Z-UP)" data-en="Windows Application • Metric Scale 1:1 (Z-UP)">Windows aplikace • Metrický systém 1:1 (Z-UP)</div>
+  <h1 data-cs="Tvořte 3D objekty pro Bob's Track Builder a RBR během několika sekund" data-en="Create 3D Objects for Bob's Track Builder & RBR in Seconds">Tvořte 3D objekty pro Bob's Track Builder a RBR během několika sekund</h1>
+  <p class="subtitle" data-cs="Hromadný generátor vegetace, stromů, budov a 3D vozidel s přesným metrickým měřítkem, živým 3D náhledem a přímým exportem .3ds + 64×64 miniatur pro XPacker." data-en="Batch generator for vegetation, trees, buildings, and 3D vehicles with real-world metric scale, live 3D preview, and direct .3ds + 64×64 thumbnail export for XPacker.">Hromadný generátor vegetace, stromů, budov a 3D vozidel s přesným metrickým měřítkem, živým 3D náhledem a přímým exportem .3ds + 64×64 miniatur pro XPacker.</p>
+  <div class="cta-row">
+    <a href="#buy" class="btn-primary" data-cs="Koupit plnou verzi" data-en="Buy Full Version">Koupit plnou verzi</a>
+    <a href="#gallery" class="btn-secondary" data-cs="Ukázky z programu a BTB" data-en="Screenshots & BTB Preview">Ukázky z programu a BTB</a>
+  </div>
+</section>
+
+<section class="section" id="gallery">
+  <h2 data-cs="Ukázky z generátoru a trati v BTB" data-en="Generator & BTB Track Screenshots">Ukázky z generátoru a trati v BTB</h2>
+  <div class="gallery">
+    <div class="shot" onclick="openImg('img/screen1.jpg')">
+      <img src="img/screen1.jpg" alt="BTB Generator UI">
+      <p data-cs="Přehledné rozhraní s 3D náhledem a kontrolou velikosti (divák 170–195 cm / WRC vůz)" data-en="Clean interface with live 3D preview & scale reference (spectator 170–195 cm / WRC car)">Přehledné rozhraní s 3D náhledem a kontrolou velikosti (divák 170–195 cm / WRC vůz)</p>
+    </div>
+    <div class="shot" onclick="openImg('img/screen2.jpg')">
+      <img src="img/screen2.jpg" alt="3D Cars">
+      <p data-cs="3D vozidla (osobní auto, malá dodávka, velká dodávka Iveco) s nastavitelnými koly a okny" data-en="3D vehicles (passenger car, small van, large box van Iveco) with adjustable wheels & glass">3D vozidla (osobní auto, malá dodávka, velká dodávka Iveco) s nastavitelnými koly a okny</p>
+    </div>
+    <div class="shot" onclick="openImg('img/screen3.jpg')">
+      <img src="img/screen3.jpg" alt="3D Buildings">
+      <p data-cs="3D budovy se sedlovou, pultovou i jehlanovou střechou a samostatným UV mapováním" data-en="3D buildings with gable, shed & pyramid roofs and separate UV mapping">3D budovy se sedlovou, pultovou i jehlanovou střechou a samostatným UV mapováním</p>
+    </div>
+    <div class="shot" onclick="openImg('img/screen4.jpg')">
+      <img src="img/screen4.jpg" alt="In BTB">
+      <p data-cs="Přímý import .3ds + 64×64 ikon do BTB XPackeru bez ručního přiřazování textur" data-en="Direct .3ds + 64×64 icon import into BTB XPacker with automatic DDS material linking">Přímý import .3ds + 64×64 ikon do BTB XPackeru bez ručního přiřazování textur</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 data-cs="Hlavní funkce nástroje" data-en="Key Features">Hlavní funkce nástroje</h2>
+  <div class="grid">
+    <div class="card">
+      <h3 data-cs="Hromadný export v ZIPu" data-en="Batch ZIP Export">Hromadný export v ZIPu</h3>
+      <p data-cs="Načtěte desítky PNG souborů najednou a jedním kliknutím vygenerujte všechny .3ds modely i 64×64 JPG miniatury." data-en="Load dozens of PNGs at once and export all .3ds models and 64×64 JPG thumbnails in one click.">Načtěte desítky PNG souborů najednou a jedním kliknutím vygenerujte všechny .3ds modely i 64×64 JPG miniatury.</p>
+    </div>
+    <div class="card">
+      <h3 data-cs="Rychlé ladění Ctrl + kolečko" data-en="Fast Ctrl + Scroll Tuning">Rychlé ladění Ctrl + kolečko</h3>
+      <p data-cs="Najeďte myší na libovolný rozměr, podržte Ctrl a kolečkem myši plynule měňte velikost přímo v 3D náhledu." data-en="Hover over any dimension, hold Ctrl, and scroll the mouse wheel to resize smoothly in real time.">Najeďte myší na libovolný rozměr, podržte Ctrl a kolečkem myši plynule měňte velikost přímo v 3D náhledu.</p>
+    </div>
+    <div class="card">
+      <h3 data-cs="Přesné měřítko pro RBR" data-en="True RBR Metric Scale">Přesné měřítko pro RBR</h3>
+      <p data-cs="Porovnejte své objekty vedle postavy diváka (170–195 cm) nebo soutěžního vozu RBR včetně zorného úhlu jezdce." data-en="Compare objects next to a standing spectator (170–195 cm) or an RBR rally car with driver sightlines.">Porovnejte své objekty vedle postavy diváka (170–195 cm) nebo soutěžního vozu RBR včetně zorného úhlu jezdce.</p>
+    </div>
+    <div class="card">
+      <h3 data-cs="Samostatný program pro Windows" data-en="Standalone Windows App">Samostatný program pro Windows</h3>
+      <p data-cs="Funguje offline jako samostatná aplikace (.exe) s kompletním návodem v češtině i angličtině (PDF)." data-en="Runs offline as a standalone Windows executable (.exe) with full Czech & English PDF manuals.">Funguje offline jako samostatná aplikace (.exe) s kompletním návodem v češtině i angličtině (PDF).</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="buy">
+  <div class="order-box">
+    <h2 style="margin-bottom:8px" data-cs="Získat licenci — BTB / RBR 3D Object Generator" data-en="Get Your License — BTB / RBR 3D Object Generator">Získat licenci — BTB / RBR 3D Object Generator</h2>
+    <div class="price">15 € / 350 Kč</div>
+    <p style="color:var(--muted);margin:0" data-cs="Doživotní osobní licence + CZ & EN PDF manuál" data-en="Lifetime personal license + CZ & EN PDF manuals">Doživotní osobní licence + CZ & EN PDF manuál</p>
+    
+    <div class="steps">
+      <div class="step">
+        <strong data-cs="1. Platba přes PayPal" data-en="1. Pay via PayPal">1. Platba přes PayPal</strong>
+        <span data-cs="Klikněte na tlačítko níže a uhraďte licenci přes PayPal (do poznámky uveďte svůj e-mail)." data-en="Click the button below to complete payment via PayPal (include your email in the note).">Klikněte na tlačítko níže a uhraďte licenci přes PayPal (do poznámky uveďte svůj e-mail).</span>
+      </div>
+      <div class="step">
+        <strong data-cs="2. Doručení programu" data-en="2. App Delivery">2. Doručení programu</strong>
+        <span data-cs="Po připsání platby vám e-mailem zašleme odkaz ke stažení ZIP balíčku s .exe programem." data-en="After payment confirmation, you will receive a download link for the .exe ZIP package.">Po připsání platby vám e-mailem zašleme odkaz ke stažení ZIP balíčku s .exe programem.</span>
+      </div>
+      <div class="step">
+        <strong data-cs="3. Osobní aktivační klíč" data-en="3. Personal License Key">3. Osobní aktivační klíč</strong>
+        <span data-cs="Zároveň obdržíte svůj unikátní licenční klíč na jméno pro trvalou aktivaci." data-en="You will also receive your unique name-bound license key for permanent activation.">Zároveň obdržíte svůj unikátní licenční klíč na jméno pro trvalou aktivaci.</span>
+      </div>
+    </div>
+
+    <a href="https://www.paypal.com/paypalme/ceration/15EUR" target="_blank" class="btn-primary" style="display:inline-block;margin-top:8px" data-cs="Zaplatit přes PayPal" data-en="Pay with PayPal">Zaplatit přes PayPal</a>
+    <p style="margin-top:16px;font-size:13px;color:var(--muted)">
+      <span data-cs="Dotazy a podpora:" data-en="Questions & Support:">Dotazy a podpora:</span>
+      <a href="mailto:tomas.kozohorsky@centrum.cz" style="color:var(--accent)">tomas.kozohorsky@centrum.cz</a>
+    </p>
+  </div>
+</section>
+
+<footer>
+  © 2026 Tomáš Kozohorský • BTB / RBR 3D Object Generator v2.1.1
+</footer>
+
+<div class="lightbox" id="lightbox" onclick="this.style.display='none'">
+  <img id="lbImg" src="" alt="Preview">
+</div>
+
+<script>
+  let curLang = 'en';
+  document.querySelectorAll('[data-en]').forEach(el => {
+    el.textContent = el.getAttribute('data-en');
+  });
+
+  document.getElementById('langSwitch').onclick = () => {
+    curLang = curLang === 'cs' ? 'en' : 'cs';
+    document.querySelectorAll('[data-cs]').forEach(el => {
+      el.textContent = el.getAttribute('data-' + curLang);
+    });
+  };
+
+  function openImg(src) {
+    document.getElementById('lbImg').src = src;
+    document.getElementById('lightbox').style.display = 'flex';
+  }
+
+  const slides = document.querySelectorAll('.bg-slide');
+  let idx = 0;
+  setInterval(() => {
+    slides[idx].classList.remove('active');
+    idx = (idx + 1) % slides.length;
+    slides[idx].classList.add('active');
+  }, 6000);
+</script>
+</body>
+</html>
